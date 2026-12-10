@@ -53,6 +53,14 @@ new class extends Component
                 ->get(),
         ]);
     }
+    public function delete(int $articleId): void
+    {
+        $article = Article::findOrFail($articleId);
+
+        $article->delete();
+
+        session()->flash('success', 'Article moved to trash successfully.');
+    }
 };
 ?>
 
@@ -65,11 +73,23 @@ new class extends Component
             </flux:text>
         </div>
 
-        <flux:button variant="primary" icon="plus" disabled>
-            Create Article
-        </flux:button>
+        <flux:button
+    		href="{{ route('articles.create') }}"
+    		variant="primary"
+    		icon="plus"
+	    >
+    		Create Article
+	    </flux:button>
     </div>
 
+    {{-- Success Notification --}}
+    @if (session('success'))
+        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Search & Filters --}}
     <div class="flex flex-col gap-3 sm:flex-row">
         <div class="flex-1">
             <flux:input
@@ -123,6 +143,7 @@ new class extends Component
                             <th class="px-5 py-3 font-medium">Author</th>
                             <th class="px-5 py-3 font-medium">Status</th>
                             <th class="px-5 py-3 font-medium">Published Date</th>
+                            <th class="px-5 py-3 font-medium text-right">Actions</th>
                         </tr>
                     </thead>
 
@@ -151,6 +172,26 @@ new class extends Component
                                 </td>
                                 <td class="px-5 py-4 text-neutral-600 dark:text-neutral-400">
                                     {{ $article->published_at?->format('d M Y') ?? '-' }}
+                                </td>
+                                <td class="px-5 py-4 text-right">
+                                    <flux:button
+                                        :href="route('articles.edit', $article)"
+                                        variant="ghost"
+                                        size="sm"
+                                        icon="pencil"
+                                    >
+                                        Edit
+                                    </flux:button>
+                                    <flux:button
+                                        variant="ghost"
+                                        color="red"
+                                        size="sm"
+                                        icon="trash"
+                                        wire:click="delete({{ $article->id }})"
+                                        wire:confirm="Are you sure you want to delete this article?"
+                                    >
+                                        Delete
+                                    </flux:button>
                                 </td>
                             </tr>
                         @endforeach

@@ -29,7 +29,12 @@
                 </flux:sidebar.group>
 
                 <flux:sidebar.group heading="CONTENT MANAGEMENT" class="grid">
-                    <flux:sidebar.item icon="book-open-text" href="#">
+                    <flux:sidebar.item
+                        icon="book-open-text"
+                        :href="route('articles.index')"
+                        :current="request()->routeIs('articles.*')"
+                        wire:navigate
+                    >
                         Blog & Articles
                     </flux:sidebar.item>
 
