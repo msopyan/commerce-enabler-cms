@@ -12,7 +12,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('/articles', 'articles.index')
         ->middleware('role:super_admin,admin')
         ->name('articles.index');
-    
+
+    Route::livewire('/articles/trash', 'articles.trash')
+        ->middleware('role:super_admin,admin')
+        ->name('articles.trash');
+
     Route::livewire('/articles/create', 'articles.create')
         ->middleware('role:super_admin,admin')
         ->name('articles.create');

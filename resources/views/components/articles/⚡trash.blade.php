@@ -29,6 +29,24 @@ new class extends Component
             'articles' => $articles,
         ]);
     }
+
+    public function restore(int $articleId): void
+    {
+        $article = Article::onlyTrashed()->findOrFail($articleId);
+
+        $article->restore();
+
+        session()->flash('success', 'Article restored successfully.');
+    }
+
+    public function forceDelete(int $articleId): void
+    {
+        $article = Article::onlyTrashed()->findOrFail($articleId);
+
+        $article->forceDelete();
+
+        session()->flash('success', 'Article permanently deleted.');
+    }
 };
 ?>
 
@@ -52,6 +70,13 @@ new class extends Component
         </flux:button>
     </div>
 
+    {{-- Success Notification --}}
+    @if (session('success'))
+        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
+            {{ session('success') }}
+        </div>
+    @endif
+
     {{-- Search --}}
     <div class="max-w-md">
         <flux:input
@@ -66,7 +91,7 @@ new class extends Component
         @if ($articles->isEmpty())
             <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
                 <div class="mb-4 flex size-14 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
-                    <flux:icon name="trash-2" class="size-7 text-neutral-500" />
+                    <flux:icon name="trash" class="size-7 text-neutral-500" />
                 </div>
 
                 <flux:heading size="lg">Trash is empty</flux:heading>
@@ -102,9 +127,27 @@ new class extends Component
                                     {{ $article->deleted_at?->format('d M Y H:i') ?? '-' }}
                                 </td>
 
-                                <td class="px-5 py-4 text-right">
-                                    {{-- Restore and Permanent Delete will be added next --}}
-                                    <flux:badge color="zinc">Deleted</flux:badge>
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <flux:button
+                                        variant="ghost"
+                                        color="green"
+                                        size="sm"
+                                        wire:click="restore({{ $article->id }})"
+                                        wire:confirm="Are you sure you want to restore this article?"
+                                    >
+                                        Restore
+                                    </flux:button>
+
+                                    <flux:button
+                                        variant="ghost"
+                                        color="red"
+                                        size="sm"
+                                        icon="trash"
+                                        wire:click="forceDelete({{ $article->id }})"
+                                        wire:confirm="This will permanently delete the article. This action cannot be undone. Continue?"
+                                    >
+                                        Delete Permanently
+                                    </flux:button>
                                 </td>
                             </tr>
                         @endforeach
