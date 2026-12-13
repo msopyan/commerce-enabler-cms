@@ -78,12 +78,23 @@ new class extends Component
     @endif
 
     {{-- Search --}}
-    <div class="max-w-md">
-        <flux:input
-            wire:model.live.debounce.300ms="search"
-            placeholder="Search deleted articles..."
-            icon="magnifying-glass"
-        />
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div class="max-w-md flex-1">
+            <flux:input
+                wire:model.live.debounce.300ms="search"
+                placeholder="Search deleted articles..."
+                icon="magnifying-glass"
+            />
+        </div>
+
+        @if ($search)
+            <flux:button
+                variant="ghost"
+                wire:click="$set('search', '')"
+            >
+                Reset Search
+            </flux:button>
+        @endif
     </div>
 
     {{-- Table --}}
@@ -155,7 +166,16 @@ new class extends Component
                 </table>
             </div>
 
-            <div class="border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
+            <div class="flex flex-col gap-3 border-t border-neutral-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+                <flux:text class="text-sm text-neutral-500 dark:text-neutral-400">
+                    @if ($articles->total() > 0)
+                        Showing {{ $articles->firstItem() }}–{{ $articles->lastItem() }}
+                        of {{ $articles->total() }} articles
+                    @else
+                        No articles to display
+                    @endif
+                </flux:text>
+
                 {{ $articles->links() }}
             </div>
         @endif

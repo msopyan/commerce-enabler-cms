@@ -30,12 +30,21 @@ new class extends Component
         $this->resetPage();
     }
 
+    public function resetFilters(): void
+    {
+        $this->reset(['search', 'category', 'status']);
+        $this->resetPage();
+    }
+
     public function render()
     {
         $articles = Article::query()
             ->with(['category', 'creator'])
             ->when($this->search, function ($query) {
-                $query->where('title', 'like', '%'.$this->search.'%');
+                $query->where(function ($q) {
+                    $q->where('title', 'like', '%'.$this->search.'%')
+                        ->orWhere('summary', 'like', '%'.$this->search.'%');
+                });
             })
             ->when($this->category, function ($query) {
                 $query->where('category_id', $this->category);
@@ -73,13 +82,23 @@ new class extends Component
             </flux:text>
         </div>
 
-        <flux:button
-    		href="{{ route('articles.create') }}"
-    		variant="primary"
-    		icon="plus"
-	    >
-    		Create Article
-	    </flux:button>
+        <div class="flex items-center gap-2">
+            <flux:button
+                href="{{ route('articles.trash') }}"
+                variant="ghost"
+                icon="trash"
+            >
+                Trash
+            </flux:button>
+
+            <flux:button
+                href="{{ route('articles.create') }}"
+                variant="primary"
+                icon="plus"
+            >
+                Create Article
+            </flux:button>
+        </div>
     </div>
 
     {{-- Success Notification --}}
@@ -90,7 +109,7 @@ new class extends Component
     @endif
 
     {{-- Search & Filters --}}
-    <div class="flex flex-col gap-3 sm:flex-row">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div class="flex-1">
             <flux:input
                 wire:model.live.debounce.300ms="search"
@@ -118,21 +137,55 @@ new class extends Component
                 <option value="published">Published</option>
             </flux:select>
         </div>
+
+        @if ($search || $category || $status)
+            <flux:button
+                variant="ghost"
+                wire:click="resetFilters"
+            >
+                Reset Filters
+            </flux:button>
+        @endif
     </div>
 
     <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#1B1D20]">
         @if ($articles->isEmpty())
-            <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div class="mb-4 flex size-14 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
-                    <flux:icon name="newspaper" class="size-7 text-neutral-500" />
-                </div>
+        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div class="mb-4 flex size-14 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
+                <flux:icon name="newspaper" class="size-7 text-neutral-500" />
+            </div>
 
-                <flux:heading size="lg">No articles found</flux:heading>
+            @if ($search || $category || $status)
+                <flux:heading size="lg">No matching articles</flux:heading>
 
                 <flux:text class="mt-2 max-w-sm">
-                    Articles will appear here once you start creating journal content.
+                    No articles match your current search or filters. Try adjusting your filters.
                 </flux:text>
-            </div>
+
+                <flux:button
+                    class="mt-4"
+                    variant="ghost"
+                    wire:click="resetFilters"
+                >
+                    Reset Filters
+                </flux:button>
+            @else
+                <flux:heading size="lg">No articles yet</flux:heading>
+
+                <flux:text class="mt-2 max-w-sm">
+                    Get started by creating your first journal article.
+                </flux:text>
+
+                <flux:button
+                    class="mt-4"
+                    variant="primary"
+                    icon="plus"
+                    href="{{ route('articles.create') }}"
+                >
+                    Create Article
+                </flux:button>
+            @endif
+        </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
@@ -199,7 +252,16 @@ new class extends Component
                 </table>
             </div>
 
-            <div class="border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
+            <div class="flex flex-col gap-3 border-t border-neutral-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+                <flux:text class="text-sm text-neutral-500 dark:text-neutral-400">
+                    @if ($articles->total() > 0)
+                        Showing {{ $articles->firstItem() }}–{{ $articles->lastItem() }}
+                        of {{ $articles->total() }} articles
+                    @else
+                        No articles to display
+                    @endif
+                </flux:text>
+
                 {{ $articles->links() }}
             </div>
         @endif
