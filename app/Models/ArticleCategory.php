@@ -21,6 +21,9 @@ class ArticleCategory extends Model
         ];
     }
 
+    /**
+     * @return HasMany<Article, $this>
+     */
     public function articles(): HasMany
     {
         return $this->hasMany(Article::class, 'category_id');

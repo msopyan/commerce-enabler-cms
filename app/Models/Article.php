@@ -37,16 +37,25 @@ class Article extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ArticleCategory, $this>
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(ArticleCategory::class, 'category_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
