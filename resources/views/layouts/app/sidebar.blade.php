@@ -38,7 +38,12 @@
                         Blog & Articles
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="folder-git-2" href="#">
+                    <flux:sidebar.item
+                        icon="tag"
+                        :href="route('categories.index')"
+                        :current="request()->routeIs('categories.*')"
+                        wire:navigate
+                    >
                         Categories & Tags
                     </flux:sidebar.item>
 

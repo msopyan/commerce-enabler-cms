@@ -24,6 +24,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('/articles/{article}/edit', 'articles.edit')
         ->middleware('role:super_admin,admin')
         ->name('articles.edit');
+    
+    Route::livewire('/categories', 'categories.index')
+    ->middleware('role:super_admin,admin')
+    ->name('categories.index');
 });
 
 require __DIR__.'/settings.php';
